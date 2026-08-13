@@ -433,7 +433,7 @@ function choose(name,focus=true){
   tripPeriod.value=db.tripPeriod[name]||'';
   statusBtns();renderCountries();renderSpecials();renderPhotos();
   if(focus)focusItem(selected)
-};selName.textContent=name;selCat.textContent=selected.category;notes.value=db.notes[name]||'';statusBtns();renderCountries();renderSpecials();if(focus)focusItem(selected)}
+}
 function statusBtns(){document.querySelectorAll('[data-state]').forEach(b=>b.classList.toggle('active',selected&&stateOf(selected.name)===b.dataset.state))}
 document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{if(!selected||selected.category==='Persönlicher Pin')return;db.status[selected.name]=b.dataset.state;save();renderAll()});
 notes.oninput=e=>{if(selected){db.notes[selected.name]=e.target.value;save()}};
@@ -603,8 +603,6 @@ function makeItem(x){
     }
   };
   return b;
-}"></i><span class="n">${x.name}</span></span><span class="badge">${statusLabel(stateOf(x.name))}</span>`;
-  b.onclick=()=>choose(x.name);return b;
 }
 function statusLabel(st){return st==='visited'?'Besucht':st==='planned'?'Geplant':'Offen'}
 function makeGroup(title,items,open=false){
@@ -650,6 +648,7 @@ function renderList(){
 search.oninput=renderList;cat.onchange=renderList;filter.onchange=renderList;
 function renderAll(){dashboard();renderList();renderCountries();renderSpecials();renderPins();statusBtns();applyLayers();syncWorldCopies();if(selected)renderPhotos()}
 renderAll();updateMarkerScale();
+window.addEventListener('error',e=>{const st=document.getElementById('jsStatus');if(st){st.textContent='⚠ Technischer Fehler: '+e.message;st.classList.remove('ok');st.style.color='#efb5b5';st.style.borderColor='#a85f5f88'}});
 const jsStatus=document.getElementById('jsStatus');
 jsStatus.textContent='✓ Interaktive Karte aktiv – endlos horizontal verschieben, zoomen und Marker antippen.';
 jsStatus.classList.add('ok');
