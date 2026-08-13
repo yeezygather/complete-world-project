@@ -28,7 +28,6 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
 .country{fill:#233b48;stroke:#82949d;stroke-width:.5;vector-effect:non-scaling-stroke;cursor:pointer}
 .country.visited{fill:var(--gold)} .country.planned{fill:#79633d} .country.selected{stroke:#fff;stroke-width:1.8}
 .special{cursor:pointer}
-.special .marker-shell{transform-box:fill-box;transform-origin:center}
 .special .icon-ring{fill:#071521;stroke:var(--gold);stroke-width:1.6}
 .special .icon-stroke{fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .special .icon-fill{fill:var(--gold);stroke:none}
@@ -37,8 +36,8 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
 .special.reveal-label text{display:block}
 .special.reveal-label .label-bg{display:block}
 .special .label-bg{display:none;fill:#071521;stroke:#c79a49;stroke-width:1}
-.personal .marker-shell{transform-box:fill-box;transform-origin:center}
 .personal circle{fill:var(--gold);stroke:white;stroke-width:1.7}
+.personal .hit-area{fill:transparent;stroke:none;pointer-events:all}
 .personal text{font-size:9px;fill:#fff;paint-order:stroke;stroke:#071521;stroke-width:3px;pointer-events:none}
 .maptools{position:absolute;left:10px;top:10px;display:flex;gap:6px}
 .legend{position:absolute;left:10px;bottom:10px;background:#071521d9;border:1px solid #ffffff20;border-radius:10px;padding:7px 9px;font-size:11px;display:flex;gap:10px;flex-wrap:wrap}
@@ -341,15 +340,42 @@ async function renderPhotos(){const grid=document.getElementById('photoGrid');gr
 document.getElementById('photoInput').addEventListener('change',async e=>{if(!selected)return;await addPhotos(selected.name,e.target.files);e.target.value='';renderPhotos()});
 
 function dashboard(){let v=MASTER.filter(x=>stateOf(x.name)==='visited').length,p=MASTER.filter(x=>stateOf(x.name)==='planned').length;visited.textContent=v;planned.textContent=p;progress.textContent=(v/MASTER.length*100).toFixed(1)+' %'}
-const cat=document.getElementById('cat');[...new Set(MASTER.map(x=>x.category))].forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;cat.appendChild(o)});
+const cat=document.getElementById('cat');
+[...new Set(MASTER.map(x=>x.category))].forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;cat.appendChild(o)});
+{const o=document.createElement('option');o.value='Persönliche Pins';o.textContent='Persönliche Pins';cat.appendChild(o)}
 
 function choose(name,focus=true){
   selected=byName.get(name)||{name,category:'Persönlicher Pin'};
   document.getElementById('deletePin').style.display=selected.category==='Persönlicher Pin'?'inline-block':'none';
-  selName.textContent=name;selCat.textContent=selected.category;notes.value=db.notes[name]||'';visitDate.value=db.visitDate[name]||'';tripPeriod.value=db.tripPeriod[name]||'';
-  statusBtns();renderCountries();renderSpecials();renderPhotos();if(focus)focusItem(selected)
-};selName.textContent=name;selCat.textContent=selected.category;notes.value=db.notes[name]||'';statusBtns();renderCountries();renderSpecials();if(focus)focusItem(selected)}
-function statusBtns(){document.querySelectorAll('[data-state]').forEach(b=>b.classList.toggle('active',selected&&stateOf(selected.name)===b.dataset.state))}
+  selName.textContent=name;
+  selCat.textContent=selected.category;
+  notes.value=db.notes[name]||'';
+  visitDate.value=db.visitDate[name]||'';
+  tripPeriod.value=db.tripPeriod[name]||'';
+  statusBtns();
+  renderCountries();
+  renderSpecials();
+  renderPhotos();
+  if(focus)focusItem(selected);
+}
+function choosePin(pin,focus=true){
+  if(!pin)return;
+  selected={name:pin.name,category:'Persönlicher Pin',_pinId:pin.id,lat:pin.lat,lon:pin.lon};
+  document.getElementById('deletePin').style.display='inline-block';
+  selName.textContent=pin.name;
+  selCat.textContent=`Persönlicher Pin · ${pin.lat.toFixed(3)}, ${pin.lon.toFixed(3)}`;
+  notes.value=db.notes[pin.name]||'';
+  visitDate.value=db.visitDate[pin.name]||'';
+  tripPeriod.value=db.tripPeriod[pin.name]||'';
+  statusBtns();
+  renderPhotos();
+  if(focus)focusPoint(pin.lat,pin.lon,6);
+}
+function statusBtns(){
+  document.querySelectorAll('[data-state]').forEach(btn=>{
+    btn.classList.toggle('active',selected&&selected.category!=='Persönlicher Pin'&&stateOf(selected.name)===btn.dataset.state);
+  });
+}
 document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{if(!selected||selected.category==='Persönlicher Pin')return;db.status[selected.name]=b.dataset.state;save();renderAll()});
 notes.oninput=e=>{if(selected){db.notes[selected.name]=e.target.value;save()}};
 visitDate.addEventListener('change',e=>{if(selected){db.visitDate[selected.name]=e.target.value;save()}});
@@ -370,7 +396,12 @@ function focusCountry(name){
  let p=[...document.querySelectorAll('.country')].find(x=>countryAlias(x.dataset.name)===name);if(!p)return false;
  let b=p.getBBox(),s=Math.max(1,Math.min(9,.68/Math.max(b.width/980,b.height/540)));scale=s;tx=980/2-(b.x+b.width/2)*s;ty=540/2-(b.y+b.height/2)*s;applyTransform();return true;
 }
-function focusItem(item){if(GEO[item.name]){let [lat,lon]=GEO[item.name];let broad=/Sahara|Namib|Kalahari|Atacama|Gobi|Amazonas-Regenwald|Kongobecken|Borneo-Regenwald|Himalaya|Anden|Alpen|Rocky Mountains|Antarktis|Arktischer Ozean|überquerung|Eisenbahn|Roadtrip|Reise/.test(item.name);focusPoint(lat,lon,broad?2.7:5.3)}else focusCountry(item.name)}
+function focusItem(item){
+  if(item&&item.category==='Persönlicher Pin'&&Number.isFinite(item.lat)&&Number.isFinite(item.lon)){
+    focusPoint(item.lat,item.lon,6);
+    return;
+  }
+  if(GEO[item.name]){let [lat,lon]=GEO[item.name];let broad=/Sahara|Namib|Kalahari|Atacama|Gobi|Amazonas-Regenwald|Kongobecken|Borneo-Regenwald|Himalaya|Anden|Alpen|Rocky Mountains|Antarktis|Arktischer Ozean|überquerung|Eisenbahn|Roadtrip|Reise/.test(item.name);focusPoint(lat,lon,broad?2.7:5.3)}else focusCountry(item.name)}
 locate.onclick=()=>{if(selected)focusItem(selected)};
 
 function renderSpecials(){
@@ -394,23 +425,21 @@ function renderSpecials(){
  updateMarkerScale();applyLayers();
 }
 function renderPins(){
- let g=document.getElementById('pins');g.innerHTML='';
- db.pins.forEach(p=>{
-   let [x,y]=proj(p.lon,p.lat);
-   let n=document.createElementNS('http://www.w3.org/2000/svg','g');
-   n.setAttribute('class','personal');n.setAttribute('data-pin-id',p.id||'');
-   n.setAttribute('transform',`translate(${x} ${y})`);
-   n.innerHTML=`<g class="marker-shell"><circle r="6"></circle><text x="10" y="3">${p.name}</text></g>`;
-   n.addEventListener('click',e=>{
-     e.stopPropagation();
-     selected={name:p.name,category:'Persönlicher Pin',_pinId:p.id};
-     selName.textContent=p.name;selCat.textContent=`Persönlicher Pin · ${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}`;
-     notes.value=db.notes[p.name]||'';visitDate.value=db.visitDate[p.name]||'';tripPeriod.value=db.tripPeriod[p.name]||'';
-     document.getElementById('deletePin').style.display='inline-block';renderPhotos();
-   });
-   g.appendChild(n)
- });
- updateMarkerScale();
+  const g=document.getElementById('pins');
+  g.innerHTML='';
+  db.pins.forEach(p=>{
+    const [x,y]=proj(p.lon,p.lat);
+    const node=document.createElementNS('http://www.w3.org/2000/svg','g');
+    node.setAttribute('class','personal');
+    node.setAttribute('data-pin-id',p.id||'');
+    node.setAttribute('data-pin-name',p.name);
+    node.setAttribute('transform',`translate(${x} ${y})`);
+    node.innerHTML=`<g class="marker-shell"><circle class="hit-area" r="16"></circle><circle r="6"></circle><text x="10" y="3">${p.name}</text></g>`;
+    node.addEventListener('click',e=>{e.stopPropagation();choosePin(p,false)});
+    g.appendChild(node);
+  });
+  updateMarkerScale();
+  applyLayers();
 }
 
 document.getElementById('deletePin').addEventListener('click',()=>{
@@ -423,12 +452,21 @@ document.getElementById('deletePin').addEventListener('click',()=>{
   db.pins.splice(idx,1);delete db.notes[name];delete db.visitDate[name];delete db.tripPeriod[name];save();
   selected=null;selName.textContent='Wähle ein Reiseziel';selCat.textContent='Land, Marker oder Listeneintrag antippen.';
   notes.value='';visitDate.value='';tripPeriod.value='';document.getElementById('deletePin').style.display='none';
-  renderPins();renderPhotos();
+  renderPins();renderList();renderPhotos();
 });
 
 pinModeBtn=document.getElementById('pinMode');pinModeBtn.onclick=()=>{pinMode=!pinMode;pinBox.classList.toggle('show',pinMode);pinModeBtn.textContent=pinMode?'Karte antippen …':'+ Persönlicher Pin'};
 
 map.addEventListener('click',e=>{
+  const personal=e.target.closest('.personal');
+  if(personal && !personal.closest('#worldMain')){
+    e.stopPropagation();
+    const id=personal.dataset.pinId;
+    const name=personal.dataset.pinName;
+    const p=db.pins.find(x=>x.id===id)||db.pins.find(x=>x.name===name);
+    if(p)choosePin(p,false);
+    return;
+  }
   const special=e.target.closest('.special');
   if(special && !special.closest('#worldMain')){e.stopPropagation();const name=special.dataset.name;if(name&&byName.has(name)){revealedMarker=(scale>=4.2&&revealedMarker===name)?null:name;choose(name,false);updateMarkerScale();syncWorldCopies()}return}
   const country=e.target.closest('.country');
@@ -436,18 +474,77 @@ map.addEventListener('click',e=>{
 });
 
 map.addEventListener('click',e=>{if(!pinMode)return;let r=map.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*980,sy=(e.clientY-r.top)/r.height*540;let x=(sx-tx)/scale,y=(sy-ty)/scale;pending={lon:x/980*360-180,lat:90-y/540*180}});
-savePin.onclick=()=>{let n=pinName.value.trim();if(!n||!pending)return;db.pins.push({id:'pin-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),name:n,...pending});save();pinName.value='';pending=null;renderPins()};
+savePin.onclick=()=>{let n=pinName.value.trim();if(!n||!pending)return;db.pins.push({id:'pin-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),name:n,...pending});save();pinName.value='';pending=null;renderPins();renderList()};
 
-function filt(){let q=search.value.toLowerCase().trim(),c=cat.value,s=filter.value;return MASTER.filter(x=>(!q||x.name.toLowerCase().includes(q))&&(c==='all'||x.category===c)&&(s==='all'||stateOf(x.name)===s))}
+function filt(){
+  const q=search.value.toLowerCase().trim(),c=cat.value,st=filter.value;
+  return MASTER.filter(x=>
+    (!q||x.name.toLowerCase().includes(q)) &&
+    (c==='all'||x.category===c) &&
+    (st==='all'||stateOf(x.name)===st)
+  );
+}
+function filteredPins(){
+  const q=search.value.toLowerCase().trim(),c=cat.value;
+  if(c!=='all'&&c!=='Persönliche Pins')return [];
+  return db.pins.filter(p=>!q||p.name.toLowerCase().includes(q));
+}
+function makePinItem(p){
+  const btn=document.createElement('button');
+  btn.className='item';btn.type='button';
+  btn.innerHTML=`<span class="left"><i class="m visited"></i><span class="n">📍 ${p.name}</span></span><span class="badge">Eigener Pin</span>`;
+  btn.addEventListener('click',()=>choosePin(p,true));
+  return btn;
+}
 function makeItem(x){const b=document.createElement('button');b.className='item';b.type='button';b.innerHTML=`<span class="left"><i class="m ${stateOf(x.name)}"></i><span class="n">${x.name}</span></span><span class="badge">${statusLabel(stateOf(x.name))}</span>`;b.onclick=()=>choose(x.name);return b}
 function statusLabel(st){return st==='visited'?'Besucht':st==='planned'?'Geplant':'Offen'}
 function makeGroup(title,items,open=false){const d=document.createElement('details');d.className='group';d.open=open;const sm=document.createElement('summary');sm.innerHTML=`<span>${title}</span><span class="gc">${items.length}</span>`;d.appendChild(sm);const wrap=document.createElement('div');wrap.className='group-items';items.forEach(x=>wrap.appendChild(makeItem(x)));d.appendChild(wrap);return d}
-function renderList(){const arr=filt(),box=list;box.innerHTML='';count.textContent=arr.length+' / '+MASTER.length;const sovereignCats=['Europa','Asien','Afrika','Amerika','Ozeanien'];const sovereign=arr.filter(x=>sovereignCats.includes(x.category));if(sovereign.length){const top=document.createElement('details');top.className='group';top.open=true;const sm=document.createElement('summary');sm.innerHTML=`<span>195 anerkannte Länder</span><span class="gc">${sovereign.length}</span>`;top.appendChild(sm);sovereignCats.forEach(c=>{const xs=sovereign.filter(x=>x.category===c);if(!xs.length)return;const sub=document.createElement('details');sub.className='subgroup';sub.open=(c==='Europa');const ss=document.createElement('summary');ss.innerHTML=`<span>${c}</span><span class="gc">${xs.length}</span>`;sub.appendChild(ss);const w=document.createElement('div');w.className='group-items';xs.forEach(x=>w.appendChild(makeItem(x)));sub.appendChild(w);top.appendChild(sub)});box.appendChild(top)}['De-facto-Staaten & umstrittene Gebiete','Abhängige Gebiete & Überseegebiete','Autonome, abgelegene & besondere Regionen','Pole, Linien & Extrempunkte der Erde','Die höchsten Gipfel der Kontinente','Wüsten, Wälder, Gewässer & Gebirge','Große Expeditionsziele'].forEach(c=>{const xs=arr.filter(x=>x.category===c);if(xs.length)box.appendChild(makeGroup(c,xs,false))})}
+function renderList(){
+  const arr=filt(),pins=filteredPins(),box=list;
+  box.innerHTML='';
+  count.textContent=(arr.length+pins.length)+' Treffer';
+
+  if(pins.length){
+    const group=document.createElement('details');group.className='group';group.open=true;
+    const sum=document.createElement('summary');sum.innerHTML=`<span>Persönliche Pins</span><span class="gc">${pins.length}</span>`;group.appendChild(sum);
+    const wrap=document.createElement('div');wrap.className='group-items';
+    pins.forEach(p=>wrap.appendChild(makePinItem(p)));
+    group.appendChild(wrap);
+    box.appendChild(group);
+  }
+
+  const sovereignCats=['Europa','Asien','Afrika','Amerika','Ozeanien'];
+  const sovereign=arr.filter(x=>sovereignCats.includes(x.category));
+  if(sovereign.length){
+    const top=document.createElement('details');top.className='group';top.open=true;
+    const sm=document.createElement('summary');sm.innerHTML=`<span>195 anerkannte Länder</span><span class="gc">${sovereign.length}</span>`;top.appendChild(sm);
+    sovereignCats.forEach(c=>{
+      const xs=sovereign.filter(x=>x.category===c);if(!xs.length)return;
+      const sub=document.createElement('details');sub.className='subgroup';sub.open=(c==='Europa');
+      const ss=document.createElement('summary');ss.innerHTML=`<span>${c}</span><span class="gc">${xs.length}</span>`;sub.appendChild(ss);
+      const w=document.createElement('div');w.className='group-items';
+      xs.forEach(x=>w.appendChild(makeItem(x)));
+      sub.appendChild(w);top.appendChild(sub);
+    });
+    box.appendChild(top);
+  }
+
+  ['De-facto-Staaten & umstrittene Gebiete','Abhängige Gebiete & Überseegebiete','Autonome, abgelegene & besondere Regionen','Pole, Linien & Extrempunkte der Erde','Die höchsten Gipfel der Kontinente','Wüsten, Wälder, Gewässer & Gebirge','Große Expeditionsziele'].forEach(c=>{
+    const xs=arr.filter(x=>x.category===c);
+    if(xs.length)box.appendChild(makeGroup(c,xs,false));
+  });
+}
 search.oninput=renderList;cat.onchange=renderList;filter.onchange=renderList;
-function renderAll(){dashboard();renderList();renderCountries();renderSpecials();renderPins();statusBtns()}
+search.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  const q=search.value.trim().toLowerCase();
+  const pin=db.pins.find(p=>p.name.toLowerCase()===q);
+  if(pin){e.preventDefault();choosePin(pin,true);}
+});
+function renderAll(){dashboard();renderList();renderCountries();renderSpecials();renderPins();statusBtns();applyLayers();syncWorldCopies();if(selected)renderPhotos()}
 renderAll();
 const jsStatus=document.getElementById('jsStatus');
-jsStatus.textContent='✓ Interaktive Karte aktiv – antippen, verschieben oder mit zwei Fingern zoomen.';
+jsStatus.textContent='✓ Interaktive Karte aktiv – persönliche Pins bleiben beim Zoom sichtbar und sind über die Suche erreichbar.';
 jsStatus.classList.add('ok');
 </script>
 </body></html>
