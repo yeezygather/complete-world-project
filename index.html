@@ -21,7 +21,7 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
 .control,.btn,.note{border:1px solid #ffffff20;border-radius:11px;background:#0b1d29;color:#fff;padding:10px}
 .btn{cursor:pointer} .btn.gold{background:var(--gold);color:var(--navy);font-weight:800;border-color:var(--gold)}
 .layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,.7fr);gap:14px}
-.map-column{min-width:0}.mapwrap{position:relative;border:1px solid #ffffff20;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 42%,#123247,#071521 72%);min-height:420px}
+.map-column{min-width:0;display:flex;flex-direction:column}.mapwrap{position:relative;border:1px solid #ffffff20;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 42%,#123247,#071521 72%);min-height:420px}
 #map{display:block;width:100%;height:auto;aspect-ratio:980/540;touch-action:none;user-select:none;-webkit-user-select:none}
 #mapRoot{transform-origin:0 0}
 .graticule line{stroke:#fff;stroke-opacity:.075;stroke-width:.6;vector-effect:non-scaling-stroke}
@@ -39,7 +39,7 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
 .personal circle{fill:var(--gold);stroke:white;stroke-width:1.7}
 .personal text{font-size:9px;fill:#fff;paint-order:stroke;stroke:#071521;stroke-width:3px;pointer-events:none}
 .maptools{position:absolute;left:10px;top:10px;display:flex;gap:6px}
-.legend{position:static;margin-top:9px;background:#0b1d29;border:1px solid #ffffff18;border-radius:12px;padding:8px 10px;font-size:11px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.legend{position:relative;z-index:1;margin-top:9px;background:#0b1d29;border:1px solid #ffffff18;border-radius:12px;padding:8px 10px;font-size:11px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .legend .ico{color:var(--gold);font-weight:700}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px;border:1px solid #899} .dot.v{background:var(--gold)} .dot.p{background:#79633d} .dot.o{background:#233b48}
 .panel{border:1px solid #ffffff20;border-radius:18px;background:#0a1924;padding:14px}
@@ -58,7 +58,7 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
 #map,.mapwrap{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
 
 @media(max-width:900px){.layout{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr}.panel{min-height:0}}
-@media(max-width:560px){.shell{padding:11px}.stats{grid-template-columns:1fr 1fr}.toolbar{grid-template-columns:1fr}.mapwrap{min-height:300px}#map{min-height:300px}.legend{font-size:9px}}
+@media(max-width:560px){.legend{margin-top:10px!important;position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;max-width:none!important}.mapwrap{margin-bottom:0!important}.shell{padding:11px}.stats{grid-template-columns:1fr 1fr}.toolbar{grid-template-columns:1fr}.mapwrap{min-height:300px}#map{min-height:300px}.legend{font-size:9px}}
 
 .layers{margin:10px 0 12px;border:1px solid #ffffff18;border-radius:13px;background:#0b1d29;overflow:hidden}
 .layers summary{cursor:pointer;padding:10px 11px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
@@ -111,7 +111,7 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
   </div>
   <div id="jsStatus" class="js-status">Interaktion wird geprüft …</div><div class="layout">
     <div class="map-column">
-    <div class="mapwrap">
+      <div class="mapwrap">
       <svg id="map" viewBox="0 0 980 540" role="img" aria-label="Interaktive Weltkarte">
         <g id="mapRoot">
           <g id="worldMain">
@@ -137,7 +137,6 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
 <span><svg class="legend-icon" viewBox="-10 -10 20 20"><circle class="icon-ring" r="8.5"></circle><path class="icon-stroke" d="M0 5 C-5 2 -5 -3 0 -5 C5 -3 5 2 0 5 M0 5 L0 -2"/></svg>Naturziel</span>
 </div>
     </div>
-  </div>
     <aside class="panel">
       <div class="kicker">Worldbook Masterliste</div>
       <h2 id="selName">Wähle ein Reiseziel</h2><div id="selCat" class="sub">Land, Marker oder Listeneintrag antippen.</div>
@@ -414,7 +413,7 @@ document.getElementById('photoInput').addEventListener('change',async e=>{
 });
 
 function dashboard(){let v=MASTER.filter(x=>stateOf(x.name)==='visited').length,p=MASTER.filter(x=>stateOf(x.name)==='planned').length;visited.textContent=v;planned.textContent=p;progress.textContent=(v/MASTER.length*100).toFixed(1)+' %'}
-const cat=document.getElementById('cat');[...new Set(MASTER.map(x=>x.category))].forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;cat.appendChild(o)});
+const cat=document.getElementById('cat');[...new Set(MASTER.map(x=>x.category).concat(['Persönliche Pins']))].forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;cat.appendChild(o)});
 
 function choose(name,focus=true){
   selectedPinIndex=null;
@@ -547,7 +546,7 @@ map.addEventListener('click',e=>{
 });
 
 map.addEventListener('click',e=>{if(!pinMode)return;let r=map.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*980,sy=(e.clientY-r.top)/r.height*540;let x=(sx-tx)/scale,y=(sy-ty)/scale;pending={lon:x/980*360-180,lat:90-y/540*180}});
-savePin.onclick=()=>{let n=pinName.value.trim();if(!n||!pending)return;db.pins.push({name:n,...pending});save();pinName.value='';pending=null;renderPins()};
+savePin.onclick=()=>{let n=pinName.value.trim();if(!n||!pending)return;db.pins.push({name:n,...pending});save();pinName.value='';pending=null;renderPins();renderList()};
 document.getElementById('deletePinBtn').addEventListener('click',()=>{
   if(selectedPinIndex===null || !db.pins[selectedPinIndex])return;
   const pin=db.pins[selectedPinIndex];
@@ -563,14 +562,40 @@ document.getElementById('deletePinBtn').addEventListener('click',()=>{
   selName.textContent='Wähle ein Reiseziel';
   selCat.textContent='Land, Marker oder Listeneintrag antippen.';
   notes.value='';visitDate.value='';tripPeriod.value='';
-  save();renderPins();syncWorldCopies();renderPhotos();
+  save();renderPins();renderList();syncWorldCopies();renderPhotos();
 });
 
 
-function filt(){let q=search.value.toLowerCase().trim(),c=cat.value,s=filter.value;return MASTER.filter(x=>(!q||x.name.toLowerCase().includes(q))&&(c==='all'||x.category===c)&&(s==='all'||stateOf(x.name)===s))}
+function filt(){
+  let q=search.value.toLowerCase().trim(),c=cat.value,st=filter.value;
+  const masterResults=MASTER.filter(x=>(!q||x.name.toLowerCase().includes(q))&&(c==='all'||x.category===c)&&(st==='all'||stateOf(x.name)===st));
+  const pinResults=db.pins
+    .map((p,index)=>({name:p.name,category:'Persönliche Pins',__pin:true,__pinIndex:index,lat:p.lat,lon:p.lon}))
+    .filter(x=>(!q||x.name.toLowerCase().includes(q))&&(c==='all'||c==='Persönliche Pins')&&(st==='all'||st==='open'));
+  return [...masterResults,...pinResults];
+}
 function makeItem(x){
   const b=document.createElement('button');b.className='item';b.type='button';
-  b.innerHTML=`<span class="left"><i class="m ${stateOf(x.name)}"></i><span class="n">${x.name}</span></span><span class="badge">${statusLabel(stateOf(x.name))}</span>`;
+  const st=x.__pin?'open':stateOf(x.name);
+  b.innerHTML=`<span class="left"><i class="m ${st}"></i><span class="n">${x.name}</span></span><span class="badge">${x.__pin?'Pin':statusLabel(st)}</span>`;
+  b.onclick=()=>{
+    if(x.__pin){
+      const p=db.pins[x.__pinIndex];
+      if(!p)return;
+      selectedPinIndex=x.__pinIndex;
+      selected={name:p.name,category:'Persönlicher Pin'};
+      selName.textContent=p.name;
+      selCat.textContent=`Persönlicher Pin · ${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}`;
+      notes.value=db.notes[p.name]||'';
+      visitDate.value=db.visitDate[p.name]||'';
+      tripPeriod.value=db.tripPeriod[p.name]||'';
+      document.getElementById('deletePinBtn').style.display='block';
+      renderPhotos();
+      focusPoint(p.lat,p.lon,5.3);
+    } else choose(x.name);
+  };
+  return b
+}"></i><span class="n">${x.name}</span></span><span class="badge">${statusLabel(stateOf(x.name))}</span>`;
   b.onclick=()=>choose(x.name);return b;
 }
 function statusLabel(st){return st==='visited'?'Besucht':st==='planned'?'Geplant':'Offen'}
@@ -580,10 +605,10 @@ function makeGroup(title,items,open=false){
   const wrap=document.createElement('div');wrap.className='group-items';items.forEach(x=>wrap.appendChild(makeItem(x)));d.appendChild(wrap);return d;
 }
 function renderList(){
-  const arr=filt(), box=list;box.innerHTML='';count.textContent=arr.length+' / '+MASTER.length;
+  const arr=filt(), box=list;box.innerHTML='';count.textContent=arr.length+' / '+(MASTER.length+db.pins.length);
 
   const sovereignCats=['Europa','Asien','Afrika','Amerika','Ozeanien'];
-  const sovereign=arr.filter(x=>sovereignCats.includes(x.category));
+  const sovereign=arr.filter(x=>!x.__pin && sovereignCats.includes(x.category));
   if(sovereign.length){
     const top=document.createElement('details');top.className='group';top.open=true;
     const sm=document.createElement('summary');sm.innerHTML=`<span>195 anerkannte Länder</span><span class="gc">${sovereign.length}</span>`;top.appendChild(sm);
@@ -607,9 +632,12 @@ function renderList(){
     'Große Expeditionsziele'
   ];
   order.forEach(c=>{
-    const xs=arr.filter(x=>x.category===c);
+    const xs=arr.filter(x=>!x.__pin && x.category===c);
     if(xs.length)box.appendChild(makeGroup(c,xs,false));
   });
+
+  const pins=arr.filter(x=>x.__pin);
+  if(pins.length)box.appendChild(makeGroup('Persönliche Pins',pins,true));
 }
 search.oninput=renderList;cat.onchange=renderList;filter.onchange=renderList;
 function renderAll(){dashboard();renderList();renderCountries();renderSpecials();renderPins();statusBtns();applyLayers();syncWorldCopies();if(selected)renderPhotos()}
