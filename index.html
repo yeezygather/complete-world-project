@@ -59,7 +59,40 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
 
 @media(max-width:900px){.layout{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr}.panel{min-height:0}}
 @media(max-width:560px){.shell{padding:11px}.stats{grid-template-columns:1fr 1fr}.toolbar{grid-template-columns:1fr}.mapwrap{min-height:300px}#map{min-height:300px}.legend{font-size:9px}}
+
+.layers{margin:10px 0 12px;border:1px solid #ffffff18;border-radius:13px;background:#0b1d29;overflow:hidden}
+.layers summary{cursor:pointer;padding:10px 11px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.layers-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 10px 10px}
+.layer-toggle{display:flex;align-items:center;gap:7px;font-size:11px;color:#d6dfe3}
+.layer-toggle input{accent-color:var(--gold)}
+.legend-icon{width:24px;height:24px;vertical-align:middle;margin-right:4px;overflow:visible}
+.legend-icon .icon-ring{fill:#071521;stroke:var(--gold);stroke-width:1.6}
+.legend-icon .icon-stroke{fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.legend-icon .icon-fill{fill:var(--gold)}
+.profile{margin-top:11px;padding-top:11px;border-top:1px solid #ffffff15}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field-label{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}
+.date-wrap{border:1px solid #ffffff20;border-radius:10px;background:#0b1d29;padding:8px}
+.date-wrap input{width:100%;min-width:0;border:0;background:transparent;color:#fff;padding:0}
+.photo-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:11px 0 7px}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.photo-card{position:relative;aspect-ratio:1/1;border-radius:9px;overflow:hidden;border:1px solid #ffffff18;background:#102634}
+.photo-card img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-del{position:absolute;right:4px;top:4px;width:23px;height:23px;border-radius:50%;border:1px solid #ffffff35;background:#071521dd;color:#fff;padding:0;line-height:1}
+.photo-empty{grid-column:1/-1;color:var(--muted);font-size:11px;padding:8px 0}
+.group-list{display:grid;gap:8px;max-height:650px;overflow:auto;padding-right:3px}
+.group{border:1px solid #ffffff12;border-radius:11px;overflow:hidden;background:#0b1d29}
+.group>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:9px 10px;color:#e8edf0;font-weight:700;font-size:12px}
+.group>summary .gc{color:var(--gold);font-size:10px}
+.subgroup{border-top:1px solid #ffffff10}
+.subgroup>summary{cursor:pointer;display:flex;justify-content:space-between;padding:8px 10px;color:#b8c6cc;font-size:11px}
+.group-items{display:grid;gap:5px;padding:7px}
+.item{width:100%}
+.category-title{margin:10px 0 5px;color:var(--gold);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:560px){.layers-grid{grid-template-columns:1fr}.photo-grid{grid-template-columns:repeat(3,1fr)}.profile-grid{grid-template-columns:1fr}}
+
 </style>
+<link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
 <div class="shell">
@@ -91,25 +124,55 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
         </g>
       </svg>
       <div class="maptools"><button id="zin" class="btn">＋</button><button id="zout" class="btn">−</button><button id="reset" class="btn">Reset</button></div>
-      <div class="legend">
+      <div class="legend" id="mapLegend">
 <span><i class="dot o"></i>offen</span>
 <span><i class="dot p"></i>geplant</span>
 <span><i class="dot v"></i>besucht</span>
-<span><b class="ico">△</b> Gipfel</span>
-<span><b class="ico">◇</b> Natur</span>
-<span><b class="ico">✦</b> Extremziel</span>
-<span><b class="ico">↝</b> Expedition</span>
+<span><svg class="legend-icon" viewBox="-10 -10 20 20"><circle class="icon-ring" r="8.5"></circle><path class="icon-stroke" d="M-5 4 L0 -5 L5 4 M-2 0 L0 -5 L2 0"/></svg>Gipfel</span>
+<span><svg class="legend-icon" viewBox="-10 -10 20 20"><circle class="icon-ring" r="8.5"></circle><path class="icon-stroke" d="M-6 3 C-2 -1 1 5 6 1 M-5 5 C-1 2 2 6 6 4"/></svg>Wüste</span>
+<span><svg class="legend-icon" viewBox="-10 -10 20 20"><circle class="icon-ring" r="8.5"></circle><path class="icon-stroke" d="M0 -6 L0 6 M-6 0 L6 0 M-4 -4 L4 4 M-4 4 L4 -4"/></svg>Extremziel</span>
+<span><svg class="legend-icon" viewBox="-10 -10 20 20"><circle class="icon-ring" r="8.5"></circle><path class="icon-stroke" d="M-5 3 C-2 -5 2 5 5 -3"/><path class="icon-fill" d="M4 -5 L7 -3 L4 -1 Z"/></svg>Expedition</span>
+<span><svg class="legend-icon" viewBox="-10 -10 20 20"><circle class="icon-ring" r="8.5"></circle><path class="icon-stroke" d="M-4 5 L-4 -5 L4 -5 L2 -2 L4 1 L-4 1"/></svg>Territorium / Region</span>
+<span><svg class="legend-icon" viewBox="-10 -10 20 20"><circle class="icon-ring" r="8.5"></circle><path class="icon-stroke" d="M0 5 C-5 2 -5 -3 0 -5 C5 -3 5 2 0 5 M0 5 L0 -2"/></svg>Naturziel</span>
 </div>
     </div>
     <aside class="panel">
       <div class="kicker">Worldbook Masterliste</div>
       <h2 id="selName">Wähle ein Reiseziel</h2><div id="selCat" class="sub">Land, Marker oder Listeneintrag antippen.</div>
+
+      <details class="layers" open>
+        <summary>Kartenebenen</summary>
+        <div class="layers-grid" id="layerControls">
+          <label class="layer-toggle"><input type="checkbox" data-layer="mountain" checked> Gipfel</label>
+          <label class="layer-toggle"><input type="checkbox" data-layer="desert" checked> Wüsten</label>
+          <label class="layer-toggle"><input type="checkbox" data-layer="nature" checked> Naturziele</label>
+          <label class="layer-toggle"><input type="checkbox" data-layer="extreme" checked> Extremziele</label>
+          <label class="layer-toggle"><input type="checkbox" data-layer="route" checked> Expeditionen</label>
+          <label class="layer-toggle"><input type="checkbox" data-layer="territory" checked> Territorien & Regionen</label>
+          <label class="layer-toggle"><input type="checkbox" data-layer="place" checked> Sonstige Worldbook-Ziele</label>
+          <label class="layer-toggle"><input type="checkbox" data-layer="personal" checked> Persönliche Pins</label>
+        </div>
+      </details>
+
       <div class="states"><button data-state="open">○ Offen</button><button data-state="planned">◐ Geplant</button><button data-state="visited">● Besucht</button></div>
       <button id="locate" class="btn">Auf Karte anzeigen</button>
-      <textarea id="notes" class="note" placeholder="Notizen, Reisejahr, Highlights …"></textarea>
+
+      <div class="profile">
+        <div class="profile-grid">
+          <label><span class="field-label">Besucht am</span><div class="date-wrap"><input id="visitDate" type="date"></div></label>
+          <label><span class="field-label">Reisejahr / Zeitraum</span><input id="tripPeriod" class="control" placeholder="z. B. Sommer 2026"></label>
+        </div>
+        <label style="display:block;margin-top:8px"><span class="field-label">Notizen & Highlights</span><textarea id="notes" class="note" placeholder="Orte, Erlebnisse, Empfehlungen, Erinnerungen …"></textarea></label>
+
+        <div class="photo-head">
+          <div><b style="font-size:12px">Reisefotos</b><div class="small">Privat auf diesem Gerät gespeichert</div></div>
+          <label class="btn" style="cursor:pointer">+ Fotos<input id="photoInput" type="file" accept="image/*" multiple hidden></label>
+        </div>
+        <div id="photoGrid" class="photo-grid"><div class="photo-empty">Wähle ein Reiseziel und füge deine ersten Fotos hinzu.</div></div>
+      </div>
       <div id="pinBox" class="pinBox"><input id="pinName" class="control" style="width:100%" placeholder="Name des persönlichen Pins"><button id="savePin" class="btn gold" style="margin-top:7px;width:100%">Pin speichern</button><div class="small" style="margin-top:6px">Tippe zuerst auf die gewünschte Stelle der Karte.</div></div>
       <div class="listhead"><b>Reiseziele</b><span id="count" class="sub"></span></div>
-      <div id="list" class="list"></div>
+      <div id="list" class="group-list"></div>
     </aside>
   </div>
   <div class="footer">Offline-fähige iPhone-Version: Länderkarte, Worldbook-Marker und JavaScript sind vollständig in dieser einen HTML-Datei eingebettet. Es werden keine Kartenbibliotheken oder Geodaten aus dem Internet nachgeladen.</div>
@@ -118,11 +181,28 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
 const MASTER=[{"name": "Albanien", "category": "Europa"}, {"name": "Andorra", "category": "Europa"}, {"name": "Österreich", "category": "Europa"}, {"name": "Belarus", "category": "Europa"}, {"name": "Belgien", "category": "Europa"}, {"name": "Bosnien und Herzegowina", "category": "Europa"}, {"name": "Bulgarien", "category": "Europa"}, {"name": "Kroatien", "category": "Europa"}, {"name": "Zypern", "category": "Europa"}, {"name": "Tschechien", "category": "Europa"}, {"name": "Dänemark", "category": "Europa"}, {"name": "Estland", "category": "Europa"}, {"name": "Finnland", "category": "Europa"}, {"name": "Frankreich", "category": "Europa"}, {"name": "Deutschland", "category": "Europa"}, {"name": "Griechenland", "category": "Europa"}, {"name": "Ungarn", "category": "Europa"}, {"name": "Island", "category": "Europa"}, {"name": "Irland", "category": "Europa"}, {"name": "Italien", "category": "Europa"}, {"name": "Lettland", "category": "Europa"}, {"name": "Liechtenstein", "category": "Europa"}, {"name": "Litauen", "category": "Europa"}, {"name": "Luxemburg", "category": "Europa"}, {"name": "Malta", "category": "Europa"}, {"name": "Moldau", "category": "Europa"}, {"name": "Monaco", "category": "Europa"}, {"name": "Montenegro", "category": "Europa"}, {"name": "Niederlande", "category": "Europa"}, {"name": "Nordmazedonien", "category": "Europa"}, {"name": "Norwegen", "category": "Europa"}, {"name": "Polen", "category": "Europa"}, {"name": "Portugal", "category": "Europa"}, {"name": "Rumänien", "category": "Europa"}, {"name": "Russland", "category": "Europa"}, {"name": "San Marino", "category": "Europa"}, {"name": "Serbien", "category": "Europa"}, {"name": "Slowakei", "category": "Europa"}, {"name": "Slowenien", "category": "Europa"}, {"name": "Spanien", "category": "Europa"}, {"name": "Schweden", "category": "Europa"}, {"name": "Schweiz", "category": "Europa"}, {"name": "Ukraine", "category": "Europa"}, {"name": "Vereinigtes Königreich", "category": "Europa"}, {"name": "Vatikanstadt", "category": "Europa"}, {"name": "Afghanistan", "category": "Asien"}, {"name": "Armenien", "category": "Asien"}, {"name": "Aserbaidschan", "category": "Asien"}, {"name": "Bahrain", "category": "Asien"}, {"name": "Bangladesch", "category": "Asien"}, {"name": "Bhutan", "category": "Asien"}, {"name": "Brunei", "category": "Asien"}, {"name": "Kambodscha", "category": "Asien"}, {"name": "China", "category": "Asien"}, {"name": "Georgien", "category": "Asien"}, {"name": "Indien", "category": "Asien"}, {"name": "Indonesien", "category": "Asien"}, {"name": "Iran", "category": "Asien"}, {"name": "Irak", "category": "Asien"}, {"name": "Israel", "category": "Asien"}, {"name": "Japan", "category": "Asien"}, {"name": "Jordanien", "category": "Asien"}, {"name": "Kasachstan", "category": "Asien"}, {"name": "Kuwait", "category": "Asien"}, {"name": "Kirgisistan", "category": "Asien"}, {"name": "Laos", "category": "Asien"}, {"name": "Libanon", "category": "Asien"}, {"name": "Malaysia", "category": "Asien"}, {"name": "Malediven", "category": "Asien"}, {"name": "Mongolei", "category": "Asien"}, {"name": "Myanmar", "category": "Asien"}, {"name": "Nepal", "category": "Asien"}, {"name": "Nordkorea", "category": "Asien"}, {"name": "Oman", "category": "Asien"}, {"name": "Pakistan", "category": "Asien"}, {"name": "Palästina", "category": "Asien"}, {"name": "Philippinen", "category": "Asien"}, {"name": "Katar", "category": "Asien"}, {"name": "Saudi-Arabien", "category": "Asien"}, {"name": "Singapur", "category": "Asien"}, {"name": "Südkorea", "category": "Asien"}, {"name": "Sri Lanka", "category": "Asien"}, {"name": "Syrien", "category": "Asien"}, {"name": "Tadschikistan", "category": "Asien"}, {"name": "Thailand", "category": "Asien"}, {"name": "Timor-Leste", "category": "Asien"}, {"name": "Türkei", "category": "Asien"}, {"name": "Turkmenistan", "category": "Asien"}, {"name": "Vereinigte Arabische Emirate", "category": "Asien"}, {"name": "Usbekistan", "category": "Asien"}, {"name": "Vietnam", "category": "Asien"}, {"name": "Jemen", "category": "Asien"}, {"name": "Algerien", "category": "Afrika"}, {"name": "Angola", "category": "Afrika"}, {"name": "Benin", "category": "Afrika"}, {"name": "Botswana", "category": "Afrika"}, {"name": "Burkina Faso", "category": "Afrika"}, {"name": "Burundi", "category": "Afrika"}, {"name": "Cabo Verde", "category": "Afrika"}, {"name": "Kamerun", "category": "Afrika"}, {"name": "Zentralafrikanische Republik", "category": "Afrika"}, {"name": "Tschad", "category": "Afrika"}, {"name": "Komoren", "category": "Afrika"}, {"name": "Republik Kongo", "category": "Afrika"}, {"name": "Demokratische Republik Kongo", "category": "Afrika"}, {"name": "Elfenbeinküste", "category": "Afrika"}, {"name": "Dschibuti", "category": "Afrika"}, {"name": "Ägypten", "category": "Afrika"}, {"name": "Äquatorialguinea", "category": "Afrika"}, {"name": "Eritrea", "category": "Afrika"}, {"name": "Eswatini", "category": "Afrika"}, {"name": "Äthiopien", "category": "Afrika"}, {"name": "Gabun", "category": "Afrika"}, {"name": "Gambia", "category": "Afrika"}, {"name": "Ghana", "category": "Afrika"}, {"name": "Guinea", "category": "Afrika"}, {"name": "Guinea-Bissau", "category": "Afrika"}, {"name": "Kenia", "category": "Afrika"}, {"name": "Lesotho", "category": "Afrika"}, {"name": "Liberia", "category": "Afrika"}, {"name": "Libyen", "category": "Afrika"}, {"name": "Madagaskar", "category": "Afrika"}, {"name": "Malawi", "category": "Afrika"}, {"name": "Mali", "category": "Afrika"}, {"name": "Mauretanien", "category": "Afrika"}, {"name": "Mauritius", "category": "Afrika"}, {"name": "Marokko", "category": "Afrika"}, {"name": "Mosambik", "category": "Afrika"}, {"name": "Namibia", "category": "Afrika"}, {"name": "Niger", "category": "Afrika"}, {"name": "Nigeria", "category": "Afrika"}, {"name": "Ruanda", "category": "Afrika"}, {"name": "São Tomé und Príncipe", "category": "Afrika"}, {"name": "Senegal", "category": "Afrika"}, {"name": "Seychellen", "category": "Afrika"}, {"name": "Sierra Leone", "category": "Afrika"}, {"name": "Somalia", "category": "Afrika"}, {"name": "Südafrika", "category": "Afrika"}, {"name": "Südsudan", "category": "Afrika"}, {"name": "Sudan", "category": "Afrika"}, {"name": "Tansania", "category": "Afrika"}, {"name": "Togo", "category": "Afrika"}, {"name": "Tunesien", "category": "Afrika"}, {"name": "Uganda", "category": "Afrika"}, {"name": "Sambia", "category": "Afrika"}, {"name": "Simbabwe", "category": "Afrika"}, {"name": "Antigua und Barbuda", "category": "Amerika"}, {"name": "Argentinien", "category": "Amerika"}, {"name": "Bahamas", "category": "Amerika"}, {"name": "Barbados", "category": "Amerika"}, {"name": "Belize", "category": "Amerika"}, {"name": "Bolivien", "category": "Amerika"}, {"name": "Brasilien", "category": "Amerika"}, {"name": "Kanada", "category": "Amerika"}, {"name": "Chile", "category": "Amerika"}, {"name": "Kolumbien", "category": "Amerika"}, {"name": "Costa Rica", "category": "Amerika"}, {"name": "Kuba", "category": "Amerika"}, {"name": "Dominica", "category": "Amerika"}, {"name": "Dominikanische Republik", "category": "Amerika"}, {"name": "Ecuador", "category": "Amerika"}, {"name": "El Salvador", "category": "Amerika"}, {"name": "Grenada", "category": "Amerika"}, {"name": "Guatemala", "category": "Amerika"}, {"name": "Guyana", "category": "Amerika"}, {"name": "Haiti", "category": "Amerika"}, {"name": "Honduras", "category": "Amerika"}, {"name": "Jamaika", "category": "Amerika"}, {"name": "Mexiko", "category": "Amerika"}, {"name": "Nicaragua", "category": "Amerika"}, {"name": "Panama", "category": "Amerika"}, {"name": "Paraguay", "category": "Amerika"}, {"name": "Peru", "category": "Amerika"}, {"name": "St. Kitts und Nevis", "category": "Amerika"}, {"name": "St. Lucia", "category": "Amerika"}, {"name": "St. Vincent und die Grenadinen", "category": "Amerika"}, {"name": "Suriname", "category": "Amerika"}, {"name": "Trinidad und Tobago", "category": "Amerika"}, {"name": "Vereinigte Staaten", "category": "Amerika"}, {"name": "Uruguay", "category": "Amerika"}, {"name": "Venezuela", "category": "Amerika"}, {"name": "Australien", "category": "Ozeanien"}, {"name": "Fidschi", "category": "Ozeanien"}, {"name": "Kiribati", "category": "Ozeanien"}, {"name": "Marshallinseln", "category": "Ozeanien"}, {"name": "Mikronesien", "category": "Ozeanien"}, {"name": "Nauru", "category": "Ozeanien"}, {"name": "Neuseeland", "category": "Ozeanien"}, {"name": "Palau", "category": "Ozeanien"}, {"name": "Papua-Neuguinea", "category": "Ozeanien"}, {"name": "Samoa", "category": "Ozeanien"}, {"name": "Salomonen", "category": "Ozeanien"}, {"name": "Tonga", "category": "Ozeanien"}, {"name": "Tuvalu", "category": "Ozeanien"}, {"name": "Vanuatu", "category": "Ozeanien"}, {"name": "Taiwan", "category": "De-facto-Staaten & umstrittene Gebiete"}, {"name": "Kosovo", "category": "De-facto-Staaten & umstrittene Gebiete"}, {"name": "Westsahara / SADR", "category": "De-facto-Staaten & umstrittene Gebiete"}, {"name": "Nordzypern", "category": "De-facto-Staaten & umstrittene Gebiete"}, {"name": "Somaliland", "category": "De-facto-Staaten & umstrittene Gebiete"}, {"name": "Abchasien", "category": "De-facto-Staaten & umstrittene Gebiete"}, {"name": "Südossetien", "category": "De-facto-Staaten & umstrittene Gebiete"}, {"name": "Transnistrien", "category": "De-facto-Staaten & umstrittene Gebiete"}, {"name": "Färöer", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Grönland", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Åland-Inseln", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Svalbard / Spitzbergen", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Gibraltar", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Isle of Man", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Jersey", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Guernsey", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Puerto Rico", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Amerikanische Jungferninseln", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Britische Jungferninseln", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Cayman Islands", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Turks- und Caicosinseln", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Bermuda", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Aruba", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Curaçao", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Sint Maarten", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Bonaire", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Anguilla", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Montserrat", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Guadeloupe", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Martinique", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Saint-Martin", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Saint-Barthélemy", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Französisch-Guayana", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Falklandinseln", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Réunion", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Mayotte", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "St. Helena", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Ascension", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Tristan da Cunha", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Guam", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Amerikanisch-Samoa", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Nördliche Marianen", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Französisch-Polynesien", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Neukaledonien", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Wallis und Futuna", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Cookinseln", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Niue", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Tokelau", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Pitcairninseln", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Weihnachtsinsel", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Kokosinseln (Keeling)", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Norfolkinsel", "category": "Abhängige Gebiete & Überseegebiete"}, {"name": "Hongkong", "category": "Autonome, abgelegene & besondere Regionen"}, {"name": "Macau", "category": "Autonome, abgelegene & besondere Regionen"}, {"name": "Azoren", "category": "Autonome, abgelegene & besondere Regionen"}, {"name": "Madeira", "category": "Autonome, abgelegene & besondere Regionen"}, {"name": "Kanarische Inseln", "category": "Autonome, abgelegene & besondere Regionen"}, {"name": "Rapa Nui / Osterinsel", "category": "Autonome, abgelegene & besondere Regionen"}, {"name": "Galápagosinseln", "category": "Autonome, abgelegene & besondere Regionen"}, {"name": "Hawaii", "category": "Autonome, abgelegene & besondere Regionen"}, {"name": "Socotra", "category": "Autonome, abgelegene & besondere Regionen"}, {"name": "Südgeorgien", "category": "Autonome, abgelegene & besondere Regionen"}, {"name": "Autonome Region Kurdistan", "category": "Autonome, abgelegene & besondere Regionen"}, {"name": "Autonome Region Tibet", "category": "Autonome, abgelegene & besondere Regionen"}, {"name": "Antarktis", "category": "Pole, Linien & Extrempunkte der Erde"}, {"name": "Geografischer Südpol", "category": "Pole, Linien & Extrempunkte der Erde"}, {"name": "Arktischer Ozean", "category": "Pole, Linien & Extrempunkte der Erde"}, {"name": "Geografischer Nordpol", "category": "Pole, Linien & Extrempunkte der Erde"}, {"name": "Äquator - Überquerung an Land", "category": "Pole, Linien & Extrempunkte der Erde"}, {"name": "Nullmeridian - Greenwich", "category": "Pole, Linien & Extrempunkte der Erde"}, {"name": "Internationale Datumsgrenze - Überquerung", "category": "Pole, Linien & Extrempunkte der Erde"}, {"name": "Kap Hoorn", "category": "Pole, Linien & Extrempunkte der Erde"}, {"name": "Kap der Guten Hoffnung", "category": "Pole, Linien & Extrempunkte der Erde"}, {"name": "Nordkap", "category": "Pole, Linien & Extrempunkte der Erde"}, {"name": "Mount Everest", "category": "Die höchsten Gipfel der Kontinente"}, {"name": "Aconcagua", "category": "Die höchsten Gipfel der Kontinente"}, {"name": "Denali", "category": "Die höchsten Gipfel der Kontinente"}, {"name": "Kilimandscharo", "category": "Die höchsten Gipfel der Kontinente"}, {"name": "Elbrus", "category": "Die höchsten Gipfel der Kontinente"}, {"name": "Vinson-Massiv", "category": "Die höchsten Gipfel der Kontinente"}, {"name": "Puncak Jaya / Carstensz-Pyramide", "category": "Die höchsten Gipfel der Kontinente"}, {"name": "Sahara", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Namib", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Kalahari", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Atacama", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Gobi", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Wadi Rum", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Amazonas-Regenwald", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Kongobecken", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Borneo-Regenwald", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Grönländischer Eisschild", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Antarktischer Eisschild", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Totes Meer", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Baikalsee", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Titicacasee", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Great Barrier Reef", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Amazonas", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Nil", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Victoriafälle", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Iguazú-Wasserfälle", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Himalaya", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Anden", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Alpen", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Rocky Mountains", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Fuji", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Vesuv", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Ätna", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Mauna Kea", "category": "Wüsten, Wälder, Gewässer & Gebirge"}, {"name": "Atlantiküberquerung per Schiff", "category": "Große Expeditionsziele"}, {"name": "Pazifiküberquerung per Schiff", "category": "Große Expeditionsziele"}, {"name": "Transsibirische Eisenbahn", "category": "Große Expeditionsziele"}, {"name": "Patagonien - Überlandreise", "category": "Große Expeditionsziele"}, {"name": "Seidenstraße - Reise", "category": "Große Expeditionsziele"}, {"name": "Panamericana - Roadtrip", "category": "Große Expeditionsziele"}];
 const GEO={"Taiwan": [23.7, 121.0], "Kosovo": [42.6, 20.9], "Westsahara / SADR": [24.5, -13.0], "Nordzypern": [35.25, 33.45], "Somaliland": [9.55, 44.05], "Abchasien": [43.0, 41.0], "Südossetien": [42.3, 44.0], "Transnistrien": [47.25, 29.35], "Färöer": [62.0, -6.8], "Grönland": [72.0, -40.0], "Åland-Inseln": [60.2, 20.0], "Svalbard / Spitzbergen": [78.2, 15.6], "Gibraltar": [36.14, -5.35], "Isle of Man": [54.23, -4.55], "Jersey": [49.22, -2.13], "Guernsey": [49.46, -2.58], "Puerto Rico": [18.22, -66.59], "Amerikanische Jungferninseln": [18.34, -64.93], "Britische Jungferninseln": [18.43, -64.62], "Cayman Islands": [19.31, -81.25], "Turks- und Caicosinseln": [21.75, -71.58], "Bermuda": [32.3, -64.78], "Aruba": [12.52, -69.97], "Curaçao": [12.17, -68.99], "Sint Maarten": [18.04, -63.06], "Bonaire": [12.18, -68.25], "Anguilla": [18.22, -63.05], "Montserrat": [16.74, -62.19], "Guadeloupe": [16.25, -61.58], "Martinique": [14.67, -61.02], "Saint-Martin": [18.08, -63.06], "Saint-Barthélemy": [17.9, -62.83], "Französisch-Guayana": [3.93, -53.13], "Falklandinseln": [-51.75, -59.0], "Réunion": [-21.12, 55.54], "Mayotte": [-12.83, 45.17], "St. Helena": [-15.97, -5.71], "Ascension": [-7.95, -14.36], "Tristan da Cunha": [-37.11, -12.28], "Guam": [13.44, 144.79], "Amerikanisch-Samoa": [-14.27, -170.7], "Nördliche Marianen": [15.19, 145.74], "Französisch-Polynesien": [-17.68, -149.41], "Neukaledonien": [-21.3, 165.5], "Wallis und Futuna": [-13.77, -177.16], "Cookinseln": [-21.24, -159.78], "Niue": [-19.05, -169.87], "Tokelau": [-9.2, -171.85], "Pitcairninseln": [-25.07, -130.1], "Weihnachtsinsel": [-10.49, 105.63], "Kokosinseln (Keeling)": [-12.16, 96.87], "Norfolkinsel": [-29.03, 167.95], "Hongkong": [22.32, 114.17], "Macau": [22.2, 113.54], "Azoren": [37.74, -25.67], "Madeira": [32.76, -16.96], "Kanarische Inseln": [28.29, -16.63], "Rapa Nui / Osterinsel": [-27.11, -109.35], "Galápagosinseln": [-0.95, -90.97], "Hawaii": [20.8, -157.5], "Socotra": [12.5, 53.9], "Südgeorgien": [-54.43, -36.58], "Autonome Region Kurdistan": [36.19, 44.01], "Autonome Region Tibet": [31.7, 88.0], "Antarktis": [-82.0, 0.0], "Geografischer Südpol": [-90.0, 0.0], "Arktischer Ozean": [84.0, 0.0], "Geografischer Nordpol": [90.0, 0.0], "Äquator - Überquerung an Land": [0.0, 37.0], "Nullmeridian - Greenwich": [51.48, 0.0], "Internationale Datumsgrenze - Überquerung": [0.0, 180.0], "Kap Hoorn": [-55.98, -67.29], "Kap der Guten Hoffnung": [-34.36, 18.47], "Nordkap": [71.17, 25.78], "Mount Everest": [27.9881, 86.925], "Aconcagua": [-32.6532, -70.0109], "Denali": [63.0695, -151.0074], "Kilimandscharo": [-3.0674, 37.3556], "Elbrus": [43.3499, 42.4453], "Vinson-Massiv": [-78.525, -85.617], "Puncak Jaya / Carstensz-Pyramide": [-4.083, 137.183], "Sahara": [23.0, 13.0], "Namib": [-24.0, 15.3], "Kalahari": [-23.0, 22.0], "Atacama": [-24.5, -69.25], "Gobi": [42.6, 103.4], "Wadi Rum": [29.57, 35.42], "Amazonas-Regenwald": [-3.0, -60.0], "Kongobecken": [-1.5, 22.0], "Borneo-Regenwald": [0.7, 114.0], "Grönländischer Eisschild": [72.5, -40.0], "Antarktischer Eisschild": [-82.0, 45.0], "Totes Meer": [31.5, 35.5], "Baikalsee": [53.5, 108.0], "Titicacasee": [-15.8, -69.4], "Great Barrier Reef": [-18.3, 147.7], "Amazonas": [-3.1, -60.0], "Nil": [23.5, 32.5], "Victoriafälle": [-17.924, 25.857], "Iguazú-Wasserfälle": [-25.695, -54.436], "Himalaya": [28.0, 86.0], "Anden": [-22.0, -67.0], "Alpen": [46.5, 10.0], "Rocky Mountains": [44.0, -110.0], "Fuji": [35.3606, 138.7274], "Vesuv": [40.822, 14.428], "Ätna": [37.751, 14.993], "Mauna Kea": [19.8207, -155.4681], "Atlantiküberquerung per Schiff": [25.0, -40.0], "Pazifiküberquerung per Schiff": [5.0, -155.0], "Transsibirische Eisenbahn": [56.0, 90.0], "Patagonien - Überlandreise": [-47.0, -72.0], "Seidenstraße - Reise": [41.0, 70.0], "Panamericana - Roadtrip": [10.0, -80.0]};
 const KEY='complete-world-project-offline-v1';
-let db={status:{},notes:{},pins:[]},selected=null,pinMode=false,pending=null;
+let db={status:{},notes:{},visitDate:{},tripPeriod:{},pins:[]},selected=null,pinMode=false,pending=null;
 try{db=JSON.parse(localStorage.getItem(KEY)||'null')||db}catch(e){}
+db.status=db.status||{};db.notes=db.notes||{};db.visitDate=db.visitDate||{};db.tripPeriod=db.tripPeriod||{};db.pins=db.pins||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 const byName=new Map(MASTER.map(x=>[x.name,x]));
 const stateOf=n=>db.status[n]||'open';
+const layerState={mountain:true,desert:true,nature:true,extreme:true,route:true,territory:true,place:true,personal:true};
+document.querySelectorAll('[data-layer]').forEach(cb=>{
+  cb.addEventListener('change',()=>{
+    layerState[cb.dataset.layer]=cb.checked;
+    applyLayers();
+  });
+});
+function applyLayers(){
+  document.querySelectorAll('#worldMain .special').forEach(el=>{
+    const type=el.dataset.type||'place';
+    el.style.display=layerState[type]?'':'none';
+  });
+  document.querySelectorAll('#worldMain .personal').forEach(el=>el.style.display=layerState.personal?'':'none');
+  syncWorldCopies();
+}
+
 function markerType(item){
   const c=(item.category||'').toLowerCase();
   const n=(item.name||'').toLowerCase();
@@ -273,16 +353,85 @@ map.addEventListener('touchend',e=>{
 },{passive:false});
 map.addEventListener('touchcancel',()=>{touchMode=null},{passive:false});
 
+
+let photoDB=null;
+function openPhotoDB(){
+  return new Promise((resolve,reject)=>{
+    if(photoDB){resolve(photoDB);return}
+    const req=indexedDB.open('complete-world-project-photos',1);
+    req.onupgradeneeded=()=>{const dbx=req.result;if(!dbx.objectStoreNames.contains('photos')){const st=dbx.createObjectStore('photos',{keyPath:'id',autoIncrement:true});st.createIndex('destination','destination',{unique:false})}};
+    req.onsuccess=()=>{photoDB=req.result;resolve(photoDB)};
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function getPhotos(destination){
+  try{
+    const dbx=await openPhotoDB();
+    return await new Promise((resolve,reject)=>{
+      const tx=dbx.transaction('photos','readonly'),idx=tx.objectStore('photos').index('destination'),req=idx.getAll(destination);
+      req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);
+    });
+  }catch(e){return[]}
+}
+async function addPhotos(destination,files){
+  if(!destination||!files.length)return;
+  const dbx=await openPhotoDB();
+  await Promise.all([...files].map(file=>new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const tx=dbx.transaction('photos','readwrite');
+      tx.objectStore('photos').add({destination,name:file.name,type:file.type,data:reader.result,created:Date.now()});
+      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+    };
+    reader.onerror=reject;reader.readAsDataURL(file);
+  })));
+}
+async function deletePhoto(id){
+  const dbx=await openPhotoDB();
+  await new Promise((resolve,reject)=>{const tx=dbx.transaction('photos','readwrite');tx.objectStore('photos').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+}
+async function renderPhotos(){
+  const grid=document.getElementById('photoGrid');grid.innerHTML='';
+  if(!selected){grid.innerHTML='<div class="photo-empty">Wähle ein Reiseziel und füge deine ersten Fotos hinzu.</div>';return}
+  const photos=await getPhotos(selected.name);
+  if(!photos.length){grid.innerHTML='<div class="photo-empty">Noch keine Fotos gespeichert.</div>';return}
+  photos.forEach(p=>{
+    const card=document.createElement('div');card.className='photo-card';
+    const img=document.createElement('img');img.src=p.data;img.alt=p.name||selected.name;
+    const del=document.createElement('button');del.className='photo-del';del.type='button';del.textContent='×';
+    del.addEventListener('click',async e=>{e.stopPropagation();await deletePhoto(p.id);renderPhotos()});
+    card.append(img,del);grid.appendChild(card);
+  });
+}
+document.getElementById('photoInput').addEventListener('change',async e=>{
+  if(!selected)return;
+  await addPhotos(selected.name,e.target.files);
+  e.target.value='';
+  renderPhotos();
+});
+
 function dashboard(){let v=MASTER.filter(x=>stateOf(x.name)==='visited').length,p=MASTER.filter(x=>stateOf(x.name)==='planned').length;visited.textContent=v;planned.textContent=p;progress.textContent=(v/MASTER.length*100).toFixed(1)+' %'}
 const cat=document.getElementById('cat');[...new Set(MASTER.map(x=>x.category))].forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;cat.appendChild(o)});
 
-function choose(name,focus=true){selected=byName.get(name)||{name,category:'Persönlicher Pin'};selName.textContent=name;selCat.textContent=selected.category;notes.value=db.notes[name]||'';statusBtns();renderCountries();renderSpecials();if(focus)focusItem(selected)}
+function choose(name,focus=true){
+  selected=byName.get(name)||{name,category:'Persönlicher Pin'};
+  selName.textContent=name;
+  selCat.textContent=selected.category;
+  notes.value=db.notes[name]||'';
+  visitDate.value=db.visitDate[name]||'';
+  tripPeriod.value=db.tripPeriod[name]||'';
+  statusBtns();renderCountries();renderSpecials();renderPhotos();
+  if(focus)focusItem(selected)
+}
 function statusBtns(){document.querySelectorAll('[data-state]').forEach(b=>b.classList.toggle('active',selected&&stateOf(selected.name)===b.dataset.state))}
 document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{if(!selected||selected.category==='Persönlicher Pin')return;db.status[selected.name]=b.dataset.state;save();renderAll()});
 notes.oninput=e=>{if(selected){db.notes[selected.name]=e.target.value;save()}};
+visitDate.addEventListener('change',e=>{if(selected){db.visitDate[selected.name]=e.target.value;save()}});
+tripPeriod.addEventListener('input',e=>{if(selected){db.tripPeriod[selected.name]=e.target.value;save()}});
+
 
 function countryAlias(n){
- const aliases={'Vereinigte Staaten':'USA','Vereinigte Republik Tansania':'Tansania','Demokratische Republik Kongo':'DR Kongo','Republik Kongo':'Kongo','Tschechische Republik':'Tschechien','Mazedonien':'Nordmazedonien','Bosnien und Herzegowina':'Bosnien & Herzegowina','Elfenbeinküste':'Côte d’Ivoire','Südkorea':'Südkorea','Nordkorea':'Nordkorea','Vatikanstadt':'Vatikanstadt'};
+ const aliases={'Vereinigte Staaten':'Vereinigte Staaten','Vereinigte Republik Tansania':'Tansania','Demokratische Republik Kongo':'Demokratische Republik Kongo','Republik Kongo':'Republik Kongo','Tschechische Republik':'Tschechien','Mazedonien':'Nordmazedonien','Bosnien und Herzegowina':'Bosnien und Herzegowina','Elfenbeinküste':'Elfenbeinküste','Südkorea':'Südkorea','Nordkorea':'Nordkorea','Vatikanstadt':'Vatikanstadt'};
  return aliases[n]||n;
 }
 
@@ -322,7 +471,7 @@ function renderSpecials(){
    let [lat,lon]=GEO[x.name],[px,py]=proj(lon,lat);
    let node=document.createElementNS('http://www.w3.org/2000/svg','g');
    node.setAttribute('class','special'+(selected&&selected.name===x.name?' selected':''));
-   node.setAttribute('data-name',x.name);
+   node.setAttribute('data-name',x.name);node.setAttribute('data-type',markerType(x));
    node.setAttribute('transform',`translate(${px} ${py})`);
    const type=markerType(x);
    node.innerHTML=`<g class="marker-shell"><circle class="icon-ring" r="8.5"></circle>${iconSvg(type)}${markerLabelMarkup(x.name)}</g>`;
@@ -339,7 +488,7 @@ function renderSpecials(){
    });
    g.appendChild(node)
  });
- updateMarkerScale();
+ updateMarkerScale();applyLayers();
 }
 function renderPins(){
  let g=document.getElementById('pins');g.innerHTML='';
@@ -356,6 +505,9 @@ function renderPins(){
      selName.textContent=p.name;
      selCat.textContent=`Persönlicher Pin · ${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}`;
      notes.value=db.notes[p.name]||'';
+     visitDate.value=db.visitDate[p.name]||'';
+     tripPeriod.value=db.tripPeriod[p.name]||'';
+     renderPhotos();
    });
    g.appendChild(n)
  });
@@ -389,9 +541,51 @@ map.addEventListener('click',e=>{if(!pinMode)return;let r=map.getBoundingClientR
 savePin.onclick=()=>{let n=pinName.value.trim();if(!n||!pending)return;db.pins.push({name:n,...pending});save();pinName.value='';pending=null;renderPins()};
 
 function filt(){let q=search.value.toLowerCase().trim(),c=cat.value,s=filter.value;return MASTER.filter(x=>(!q||x.name.toLowerCase().includes(q))&&(c==='all'||x.category===c)&&(s==='all'||stateOf(x.name)===s))}
-function renderList(){let arr=filt();count.textContent=arr.length+' / '+MASTER.length;list.innerHTML='';arr.forEach(x=>{let b=document.createElement('button');b.className='item';b.innerHTML=`<span class="left"><i class="m ${stateOf(x.name)}"></i><span class="n">${x.name}</span></span><span class="badge">${x.category}</span>`;b.onclick=()=>choose(x.name);list.appendChild(b)})}
+function makeItem(x){
+  const b=document.createElement('button');b.className='item';b.type='button';
+  b.innerHTML=`<span class="left"><i class="m ${stateOf(x.name)}"></i><span class="n">${x.name}</span></span><span class="badge">${statusLabel(stateOf(x.name))}</span>`;
+  b.onclick=()=>choose(x.name);return b;
+}
+function statusLabel(st){return st==='visited'?'Besucht':st==='planned'?'Geplant':'Offen'}
+function makeGroup(title,items,open=false){
+  const d=document.createElement('details');d.className='group';d.open=open;
+  const sm=document.createElement('summary');sm.innerHTML=`<span>${title}</span><span class="gc">${items.length}</span>`;d.appendChild(sm);
+  const wrap=document.createElement('div');wrap.className='group-items';items.forEach(x=>wrap.appendChild(makeItem(x)));d.appendChild(wrap);return d;
+}
+function renderList(){
+  const arr=filt(), box=list;box.innerHTML='';count.textContent=arr.length+' / '+MASTER.length;
+
+  const sovereignCats=['Europa','Asien','Afrika','Amerika','Ozeanien'];
+  const sovereign=arr.filter(x=>sovereignCats.includes(x.category));
+  if(sovereign.length){
+    const top=document.createElement('details');top.className='group';top.open=true;
+    const sm=document.createElement('summary');sm.innerHTML=`<span>195 anerkannte Länder</span><span class="gc">${sovereign.length}</span>`;top.appendChild(sm);
+    sovereignCats.forEach(c=>{
+      const xs=sovereign.filter(x=>x.category===c);
+      if(!xs.length)return;
+      const sub=document.createElement('details');sub.className='subgroup';sub.open=(c==='Europa');
+      const ss=document.createElement('summary');ss.innerHTML=`<span>${c}</span><span class="gc">${xs.length}</span>`;sub.appendChild(ss);
+      const w=document.createElement('div');w.className='group-items';xs.forEach(x=>w.appendChild(makeItem(x)));sub.appendChild(w);top.appendChild(sub);
+    });
+    box.appendChild(top);
+  }
+
+  const order=[
+    'De-facto-Staaten & umstrittene Gebiete',
+    'Abhängige Gebiete & Überseegebiete',
+    'Autonome, abgelegene & besondere Regionen',
+    'Pole, Linien & Extrempunkte der Erde',
+    'Die höchsten Gipfel der Kontinente',
+    'Wüsten, Wälder, Gewässer & Gebirge',
+    'Große Expeditionsziele'
+  ];
+  order.forEach(c=>{
+    const xs=arr.filter(x=>x.category===c);
+    if(xs.length)box.appendChild(makeGroup(c,xs,false));
+  });
+}
 search.oninput=renderList;cat.onchange=renderList;filter.onchange=renderList;
-function renderAll(){dashboard();renderList();renderCountries();renderSpecials();renderPins();statusBtns();syncWorldCopies()}
+function renderAll(){dashboard();renderList();renderCountries();renderSpecials();renderPins();statusBtns();applyLayers();syncWorldCopies();if(selected)renderPhotos()}
 renderAll();updateMarkerScale();
 const jsStatus=document.getElementById('jsStatus');
 jsStatus.textContent='✓ Interaktive Karte aktiv – endlos horizontal verschieben, zoomen und Marker antippen.';
