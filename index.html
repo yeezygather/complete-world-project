@@ -21,7 +21,7 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
 .control,.btn,.note{border:1px solid #ffffff20;border-radius:11px;background:#0b1d29;color:#fff;padding:10px}
 .btn{cursor:pointer} .btn.gold{background:var(--gold);color:var(--navy);font-weight:800;border-color:var(--gold)}
 .layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,.7fr);gap:14px}
-.mapwrap{position:relative;border:1px solid #ffffff20;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 42%,#123247,#071521 72%);min-height:420px}
+.map-column{min-width:0}.mapwrap{position:relative;border:1px solid #ffffff20;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 42%,#123247,#071521 72%);min-height:420px}
 #map{display:block;width:100%;height:auto;aspect-ratio:980/540;touch-action:none;user-select:none;-webkit-user-select:none}
 #mapRoot{transform-origin:0 0}
 .graticule line{stroke:#fff;stroke-opacity:.075;stroke-width:.6;vector-effect:non-scaling-stroke}
@@ -39,7 +39,7 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
 .personal circle{fill:var(--gold);stroke:white;stroke-width:1.7}
 .personal text{font-size:9px;fill:#fff;paint-order:stroke;stroke:#071521;stroke-width:3px;pointer-events:none}
 .maptools{position:absolute;left:10px;top:10px;display:flex;gap:6px}
-.legend{position:absolute;left:10px;bottom:10px;background:#071521d9;border:1px solid #ffffff20;border-radius:10px;padding:7px 9px;font-size:11px;display:flex;gap:10px;flex-wrap:wrap;max-width:78%}
+.legend{position:static;margin-top:9px;background:#0b1d29;border:1px solid #ffffff18;border-radius:12px;padding:8px 10px;font-size:11px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .legend .ico{color:var(--gold);font-weight:700}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px;border:1px solid #899} .dot.v{background:var(--gold)} .dot.p{background:#79633d} .dot.o{background:#233b48}
 .panel{border:1px solid #ffffff20;border-radius:18px;background:#0a1924;padding:14px}
@@ -110,6 +110,7 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
     <button id="pinMode" class="btn gold">+ Persönlicher Pin</button>
   </div>
   <div id="jsStatus" class="js-status">Interaktion wird geprüft …</div><div class="layout">
+    <div class="map-column">
     <div class="mapwrap">
       <svg id="map" viewBox="0 0 980 540" role="img" aria-label="Interaktive Weltkarte">
         <g id="mapRoot">
@@ -136,6 +137,7 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
 <span><svg class="legend-icon" viewBox="-10 -10 20 20"><circle class="icon-ring" r="8.5"></circle><path class="icon-stroke" d="M0 5 C-5 2 -5 -3 0 -5 C5 -3 5 2 0 5 M0 5 L0 -2"/></svg>Naturziel</span>
 </div>
     </div>
+  </div>
     <aside class="panel">
       <div class="kicker">Worldbook Masterliste</div>
       <h2 id="selName">Wähle ein Reiseziel</h2><div id="selCat" class="sub">Land, Marker oder Listeneintrag antippen.</div>
@@ -171,6 +173,7 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
         <div id="photoGrid" class="photo-grid"><div class="photo-empty">Wähle ein Reiseziel und füge deine ersten Fotos hinzu.</div></div>
       </div>
       <div id="pinBox" class="pinBox"><input id="pinName" class="control" style="width:100%" placeholder="Name des persönlichen Pins"><button id="savePin" class="btn gold" style="margin-top:7px;width:100%">Pin speichern</button><div class="small" style="margin-top:6px">Tippe zuerst auf die gewünschte Stelle der Karte.</div></div>
+      <button id="deletePinBtn" class="btn" style="display:none;margin-top:8px;width:100%;border-color:#a85f5f;color:#efb5b5">Persönlichen Pin löschen</button>
       <div class="listhead"><b>Reiseziele</b><span id="count" class="sub"></span></div>
       <div id="list" class="group-list"></div>
     </aside>
@@ -245,7 +248,7 @@ function updateMarkerScale(){
 }
 
 const map=document.getElementById('map'),root=document.getElementById('mapRoot');
-let scale=1,tx=0,ty=0,drag=false,last=null,revealedMarker=null;
+let scale=1,tx=0,ty=0,drag=false,last=null,revealedMarker=null,selectedPinIndex=null;
 let touchMode=null,touchStart=null,startTransform=null,startDistance=0,startMid=null;
 
 function proj(lon,lat){return [(lon+180)/360*980,(90-lat)/180*540]}
@@ -414,6 +417,8 @@ function dashboard(){let v=MASTER.filter(x=>stateOf(x.name)==='visited').length,
 const cat=document.getElementById('cat');[...new Set(MASTER.map(x=>x.category))].forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;cat.appendChild(o)});
 
 function choose(name,focus=true){
+  selectedPinIndex=null;
+  document.getElementById('deletePinBtn').style.display='none';
   selected=byName.get(name)||{name,category:'Persönlicher Pin'};
   selName.textContent=name;
   selCat.textContent=selected.category;
@@ -422,7 +427,7 @@ function choose(name,focus=true){
   tripPeriod.value=db.tripPeriod[name]||'';
   statusBtns();renderCountries();renderSpecials();renderPhotos();
   if(focus)focusItem(selected)
-}
+};selName.textContent=name;selCat.textContent=selected.category;notes.value=db.notes[name]||'';statusBtns();renderCountries();renderSpecials();if(focus)focusItem(selected)}
 function statusBtns(){document.querySelectorAll('[data-state]').forEach(b=>b.classList.toggle('active',selected&&stateOf(selected.name)===b.dataset.state))}
 document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{if(!selected||selected.category==='Persönlicher Pin')return;db.status[selected.name]=b.dataset.state;save();renderAll()});
 notes.oninput=e=>{if(selected){db.notes[selected.name]=e.target.value;save()}};
@@ -431,7 +436,7 @@ tripPeriod.addEventListener('input',e=>{if(selected){db.tripPeriod[selected.name
 
 
 function countryAlias(n){
- const aliases={'Vereinigte Staaten':'Vereinigte Staaten','Vereinigte Republik Tansania':'Tansania','Demokratische Republik Kongo':'Demokratische Republik Kongo','Republik Kongo':'Republik Kongo','Tschechische Republik':'Tschechien','Mazedonien':'Nordmazedonien','Bosnien und Herzegowina':'Bosnien und Herzegowina','Elfenbeinküste':'Elfenbeinküste','Südkorea':'Südkorea','Nordkorea':'Nordkorea','Vatikanstadt':'Vatikanstadt'};
+ const aliases={'Vereinigte Staaten':'USA','Vereinigte Republik Tansania':'Tansania','Demokratische Republik Kongo':'DR Kongo','Republik Kongo':'Kongo','Tschechische Republik':'Tschechien','Mazedonien':'Nordmazedonien','Bosnien und Herzegowina':'Bosnien & Herzegowina','Elfenbeinküste':'Côte d’Ivoire','Südkorea':'Südkorea','Nordkorea':'Nordkorea','Vatikanstadt':'Vatikanstadt'};
  return aliases[n]||n;
 }
 
@@ -492,26 +497,30 @@ function renderSpecials(){
 }
 function renderPins(){
  let g=document.getElementById('pins');g.innerHTML='';
- db.pins.forEach(p=>{
+ db.pins.forEach((p,index)=>{
    let [x,y]=proj(p.lon,p.lat);
    let n=document.createElementNS('http://www.w3.org/2000/svg','g');
    n.setAttribute('class','personal');
    n.setAttribute('data-pin-name',p.name);
+   n.setAttribute('data-pin-index',index);
    n.setAttribute('transform',`translate(${x} ${y})`);
    n.innerHTML=`<g class="marker-shell"><circle r="6"></circle><text x="10" y="3">${p.name}</text></g>`;
    n.addEventListener('click',e=>{
      e.stopPropagation();
+     selectedPinIndex=index;
      selected={name:p.name,category:'Persönlicher Pin'};
      selName.textContent=p.name;
      selCat.textContent=`Persönlicher Pin · ${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}`;
      notes.value=db.notes[p.name]||'';
      visitDate.value=db.visitDate[p.name]||'';
      tripPeriod.value=db.tripPeriod[p.name]||'';
+     document.getElementById('deletePinBtn').style.display='block';
      renderPhotos();
    });
    g.appendChild(n)
  });
  updateMarkerScale();
+ applyLayers();
 }
 pinModeBtn=document.getElementById('pinMode');pinModeBtn.onclick=()=>{pinMode=!pinMode;pinBox.classList.toggle('show',pinMode);pinModeBtn.textContent=pinMode?'Karte antippen …':'+ Persönlicher Pin'};
 
@@ -539,6 +548,24 @@ map.addEventListener('click',e=>{
 
 map.addEventListener('click',e=>{if(!pinMode)return;let r=map.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*980,sy=(e.clientY-r.top)/r.height*540;let x=(sx-tx)/scale,y=(sy-ty)/scale;pending={lon:x/980*360-180,lat:90-y/540*180}});
 savePin.onclick=()=>{let n=pinName.value.trim();if(!n||!pending)return;db.pins.push({name:n,...pending});save();pinName.value='';pending=null;renderPins()};
+document.getElementById('deletePinBtn').addEventListener('click',()=>{
+  if(selectedPinIndex===null || !db.pins[selectedPinIndex])return;
+  const pin=db.pins[selectedPinIndex];
+  const ok=confirm(`Persönlichen Pin „${pin.name}“ wirklich löschen?`);
+  if(!ok)return;
+  db.pins.splice(selectedPinIndex,1);
+  delete db.notes[pin.name];
+  delete db.visitDate[pin.name];
+  delete db.tripPeriod[pin.name];
+  selectedPinIndex=null;
+  selected=null;
+  document.getElementById('deletePinBtn').style.display='none';
+  selName.textContent='Wähle ein Reiseziel';
+  selCat.textContent='Land, Marker oder Listeneintrag antippen.';
+  notes.value='';visitDate.value='';tripPeriod.value='';
+  save();renderPins();syncWorldCopies();renderPhotos();
+});
+
 
 function filt(){let q=search.value.toLowerCase().trim(),c=cat.value,s=filter.value;return MASTER.filter(x=>(!q||x.name.toLowerCase().includes(q))&&(c==='all'||x.category===c)&&(s==='all'||stateOf(x.name)===s))}
 function makeItem(x){
