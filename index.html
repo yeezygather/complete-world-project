@@ -27,11 +27,19 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
 .graticule line{stroke:#fff;stroke-opacity:.075;stroke-width:.6;vector-effect:non-scaling-stroke}
 .country{fill:#233b48;stroke:#82949d;stroke-width:.5;vector-effect:non-scaling-stroke;cursor:pointer}
 .country.visited{fill:var(--gold)} .country.planned{fill:#79633d} .country.selected{stroke:#fff;stroke-width:1.8}
-.special circle{fill:#f6f2e8;stroke:var(--gold);stroke-width:2;vector-effect:non-scaling-stroke}
-.special text{font-size:9px;fill:#fff;paint-order:stroke;stroke:#071521;stroke-width:3px;stroke-linejoin:round}
-.personal circle{fill:var(--gold);stroke:white;stroke-width:2;vector-effect:non-scaling-stroke}
+.special{cursor:pointer}
+.special .marker-shell{transform-box:fill-box;transform-origin:center}
+.special .icon-ring{fill:#071521;stroke:var(--gold);stroke-width:1.6}
+.special .icon-stroke{fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.special .icon-fill{fill:var(--gold);stroke:none}
+.special text{font-size:9px;fill:#fff;paint-order:stroke;stroke:#071521;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.special.hidden-label text{display:none}
+.personal .marker-shell{transform-box:fill-box;transform-origin:center}
+.personal circle{fill:var(--gold);stroke:white;stroke-width:1.7}
+.personal text{font-size:9px;fill:#fff;paint-order:stroke;stroke:#071521;stroke-width:3px;pointer-events:none}
 .maptools{position:absolute;left:10px;top:10px;display:flex;gap:6px}
-.legend{position:absolute;left:10px;bottom:10px;background:#071521d9;border:1px solid #ffffff20;border-radius:10px;padding:7px 9px;font-size:11px;display:flex;gap:10px;flex-wrap:wrap}
+.legend{position:absolute;left:10px;bottom:10px;background:#071521d9;border:1px solid #ffffff20;border-radius:10px;padding:7px 9px;font-size:11px;display:flex;gap:10px;flex-wrap:wrap;max-width:78%}
+.legend .ico{color:var(--gold);font-weight:700}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px;border:1px solid #899} .dot.v{background:var(--gold)} .dot.p{background:#79633d} .dot.o{background:#233b48}
 .panel{border:1px solid #ffffff20;border-radius:18px;background:#0a1924;padding:14px}
 .panel h2{margin:4px 0;font-size:20px} .sub{color:var(--muted);font-size:12px}
@@ -51,7 +59,6 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
 @media(max-width:900px){.layout{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr}.panel{min-height:0}}
 @media(max-width:560px){.shell{padding:11px}.stats{grid-template-columns:1fr 1fr}.toolbar{grid-template-columns:1fr}.mapwrap{min-height:300px}#map{min-height:300px}.legend{font-size:9px}}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
 <div class="shell">
@@ -79,7 +86,15 @@ h1{font-size:clamp(28px,8vw,54px);line-height:.92;margin:7px 0} .tag{color:var(-
         </g>
       </svg>
       <div class="maptools"><button id="zin" class="btn">＋</button><button id="zout" class="btn">−</button><button id="reset" class="btn">Reset</button></div>
-      <div class="legend"><span><i class="dot o"></i>offen</span><span><i class="dot p"></i>geplant</span><span><i class="dot v"></i>besucht</span><span>◆ Worldbook-Ziel / Pin</span></div>
+      <div class="legend">
+<span><i class="dot o"></i>offen</span>
+<span><i class="dot p"></i>geplant</span>
+<span><i class="dot v"></i>besucht</span>
+<span><b class="ico">△</b> Gipfel</span>
+<span><b class="ico">◇</b> Natur</span>
+<span><b class="ico">✦</b> Extremziel</span>
+<span><b class="ico">↝</b> Expedition</span>
+</div>
     </div>
     <aside class="panel">
       <div class="kicker">Worldbook Masterliste</div>
@@ -103,12 +118,51 @@ try{db=JSON.parse(localStorage.getItem(KEY)||'null')||db}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 const byName=new Map(MASTER.map(x=>[x.name,x]));
 const stateOf=n=>db.status[n]||'open';
+function markerType(item){
+  const c=(item.category||'').toLowerCase();
+  const n=(item.name||'').toLowerCase();
+  if(c.includes('gipfel') || c.includes('summit') || /everest|aconcagua|denali|kilimandscharo|elbrus|vinson|puncak jaya|fuji|vesuv|ätna|mauna kea/.test(n)) return 'mountain';
+  if(c.includes('extrem') || /nordpol|südpol|antarktis|arktischer ozean|äquator|nullmeridian|datumsgrenze|kap hoorn|kap der guten hoffnung|nordkap/.test(n)) return 'extreme';
+  if(c.includes('expedition') || c.includes('journey') || /überquerung|eisenbahn|roadtrip|seidenstraße|patagonien/.test(n)) return 'route';
+  if(c.includes('territor') || c.includes('region') || c.includes('de-facto') || c.includes('umstritten')) return 'territory';
+  if(/sahara|namib|kalahari|atacama|gobi|wadi rum/.test(n)) return 'desert';
+  if(/regenwald|becken|eisschild|meer|see|reef|amazonas|nil|wasserfälle|himalaya|anden|alpen|rocky mountains/.test(n)) return 'nature';
+  return 'place';
+}
+
+function iconSvg(type){
+  if(type==='mountain') return '<path class="icon-stroke" d="M-5 4 L0 -5 L5 4 M-2 0 L0 -5 L2 0"/>';
+  if(type==='desert') return '<path class="icon-stroke" d="M-6 3 C-2 -1 1 5 6 1 M-5 5 C-1 2 2 6 6 4"/>';
+  if(type==='extreme') return '<path class="icon-stroke" d="M0 -6 L0 6 M-6 0 L6 0 M-4 -4 L4 4 M-4 4 L4 -4"/>';
+  if(type==='route') return '<path class="icon-stroke" d="M-5 3 C-2 -5 2 5 5 -3"/><path class="icon-fill" d="M4 -5 L7 -3 L4 -1 Z"/>';
+  if(type==='territory') return '<path class="icon-stroke" d="M-4 5 L-4 -5 L4 -5 L2 -2 L4 1 L-4 1"/>';
+  if(type==='nature') return '<path class="icon-stroke" d="M0 5 C-5 2 -5 -3 0 -5 C5 -3 5 2 0 5 M0 5 L0 -2"/>';
+  return '<circle class="icon-fill" cx="0" cy="0" r="2.6"/>';
+}
+
+function markerScreenScale(){
+  // Inverse scaling keeps markers visually compact while the map zooms.
+  // Slight sqrt easing lets them shrink gently rather than disappear.
+  return 1/Math.sqrt(scale);
+}
+
+function updateMarkerScale(){
+  const k=markerScreenScale();
+  document.querySelectorAll('.special .marker-shell,.personal .marker-shell').forEach(el=>{
+    el.setAttribute('transform',`scale(${k})`);
+  });
+  // Labels disappear progressively at high zoom to avoid clutter.
+  document.querySelectorAll('.special').forEach(el=>{
+    el.classList.toggle('hidden-label', scale>=4.2 && !el.classList.contains('selected'));
+  });
+}
+
 const map=document.getElementById('map'),root=document.getElementById('mapRoot');
 let scale=1,tx=0,ty=0,drag=false,last=null;
 let touchMode=null,touchStart=null,startTransform=null,startDistance=0,startMid=null;
 
 function proj(lon,lat){return [(lon+180)/360*980,(90-lat)/180*540]}
-function applyTransform(){root.setAttribute('transform',`translate(${tx} ${ty}) scale(${scale})`)}
+function applyTransform(){root.setAttribute('transform',`translate(${tx} ${ty}) scale(${scale})`);updateMarkerScale()}
 
 function clampTransform(){
   const minX=980-980*scale, minY=540-540*scale;
@@ -232,10 +286,36 @@ locate.onclick=()=>{if(selected)focusItem(selected)};
 
 function renderSpecials(){
  let g=document.getElementById('specials');g.innerHTML='';
- MASTER.filter(x=>GEO[x.name]).forEach(x=>{let [lat,lon]=GEO[x.name],[px,py]=proj(lon,lat);let node=document.createElementNS('http://www.w3.org/2000/svg','g');node.setAttribute('class','special');node.setAttribute('transform',`translate(${px} ${py})`);node.innerHTML=`<circle r="4.5"></circle><text x="7" y="3">${x.name}</text>`;node.addEventListener('click',e=>{e.stopPropagation();choose(x.name)});g.appendChild(node)})
+ MASTER.filter(x=>GEO[x.name]).forEach(x=>{
+   let [lat,lon]=GEO[x.name],[px,py]=proj(lon,lat);
+   let node=document.createElementNS('http://www.w3.org/2000/svg','g');
+   node.setAttribute('class','special'+(selected&&selected.name===x.name?' selected':''));
+   node.setAttribute('transform',`translate(${px} ${py})`);
+   const type=markerType(x);
+   node.innerHTML=`<g class="marker-shell"><circle class="icon-ring" r="8.5"></circle>${iconSvg(type)}<text x="11" y="3">${x.name}</text></g>`;
+   node.addEventListener('click',e=>{e.stopPropagation();choose(x.name)});
+   g.appendChild(node)
+ });
+ updateMarkerScale();
 }
 function renderPins(){
- let g=document.getElementById('pins');g.innerHTML='';db.pins.forEach(p=>{let [x,y]=proj(p.lon,p.lat);let n=document.createElementNS('http://www.w3.org/2000/svg','g');n.setAttribute('class','personal');n.setAttribute('transform',`translate(${x} ${y})`);n.innerHTML=`<circle r="5"></circle>`;n.addEventListener('click',e=>{e.stopPropagation();selected={name:p.name,category:'Persönlicher Pin'};selName.textContent=p.name;selCat.textContent=`Persönlicher Pin · ${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}`;notes.value=db.notes[p.name]||''});g.appendChild(n)})
+ let g=document.getElementById('pins');g.innerHTML='';
+ db.pins.forEach(p=>{
+   let [x,y]=proj(p.lon,p.lat);
+   let n=document.createElementNS('http://www.w3.org/2000/svg','g');
+   n.setAttribute('class','personal');
+   n.setAttribute('transform',`translate(${x} ${y})`);
+   n.innerHTML=`<g class="marker-shell"><circle r="6"></circle><text x="10" y="3">${p.name}</text></g>`;
+   n.addEventListener('click',e=>{
+     e.stopPropagation();
+     selected={name:p.name,category:'Persönlicher Pin'};
+     selName.textContent=p.name;
+     selCat.textContent=`Persönlicher Pin · ${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}`;
+     notes.value=db.notes[p.name]||''
+   });
+   g.appendChild(n)
+ });
+ updateMarkerScale();
 }
 pinModeBtn=document.getElementById('pinMode');pinModeBtn.onclick=()=>{pinMode=!pinMode;pinBox.classList.toggle('show',pinMode);pinModeBtn.textContent=pinMode?'Karte antippen …':'+ Persönlicher Pin'};
 map.addEventListener('click',e=>{if(!pinMode)return;let r=map.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*980,sy=(e.clientY-r.top)/r.height*540;let x=(sx-tx)/scale,y=(sy-ty)/scale;pending={lon:x/980*360-180,lat:90-y/540*180}});
@@ -245,7 +325,7 @@ function filt(){let q=search.value.toLowerCase().trim(),c=cat.value,s=filter.val
 function renderList(){let arr=filt();count.textContent=arr.length+' / '+MASTER.length;list.innerHTML='';arr.forEach(x=>{let b=document.createElement('button');b.className='item';b.innerHTML=`<span class="left"><i class="m ${stateOf(x.name)}"></i><span class="n">${x.name}</span></span><span class="badge">${x.category}</span>`;b.onclick=()=>choose(x.name);list.appendChild(b)})}
 search.oninput=renderList;cat.onchange=renderList;filter.onchange=renderList;
 function renderAll(){dashboard();renderList();renderCountries();renderSpecials();renderPins();statusBtns()}
-renderAll();
+renderAll();updateMarkerScale();
 const jsStatus=document.getElementById('jsStatus');
 jsStatus.textContent='✓ Interaktive Karte aktiv – antippen, verschieben oder mit zwei Fingern zoomen.';
 jsStatus.classList.add('ok');
